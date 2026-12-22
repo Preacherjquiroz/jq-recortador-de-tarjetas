@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JQ Recortador de Tarjetas V2 — JQ Ministerio Digital</title>
+<style>
+  :root {
+    --navy: #0f2544;
+    --navy-2: #1a3a66;
+    --gold: #c99a2e;
+    --gold-light: #f6ebd2;
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #162338;
+    --muted: #5a6a82;
+    --border: #dce3ee;
+    --danger: #b42318;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff;
+    padding: 18px 20px;
+    border-bottom: 4px solid var(--gold);
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; }
+  .brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 1.15rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  h1 { margin: 0; font-size: 1.3rem; letter-spacing: -.01em; }
+  .subtitle { margin: 2px 0 0; font-size: .88rem; color: #dbe5f5; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; }
+  .step {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(201,154,46,.55);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: .82rem;
+    color: #fff;
+  }
+  .step b { color: var(--gold-light); margin-right: 4px; }
+  main { padding: 20px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 2px 10px rgba(15,37,68,.05);
+    margin-bottom: 18px;
+  }
+  .dropzone {
+    border: 2px dashed #9eb0c9;
+    border-radius: var(--radius);
+    padding: 26px 16px;
+    text-align: center;
+    background: #fbfcfe;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--gold);
+    background: var(--gold-light);
+  }
+  .dropzone:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .dropzone p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+  .file-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .file-meta { font-size: .9rem; font-weight: 600; color: var(--navy); }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+  .field label {
+    display: block;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 5px;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: .95rem;
+    color: var(--text);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--navy); cursor: pointer; }
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f9fbfe;
+    cursor: pointer;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .toggle-wrap input { width: 18px; height: 18px; accent-color: var(--navy); margin: 0; }
+  .btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: .92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .15s, transform .05s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-outline {
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid var(--border);
+  }
+  .btn-sm { padding: 7px 11px; font-size: .82rem; width: 100%; }
+  .alert {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: .9rem;
+    font-weight: 500;
+    display: none;
+  }
+  .alert.show { display: block; }
+  .alert.err { background: #fef3f2; color: var(--danger); border: 1px solid #fecdca; }
+  .alert.info { background: #eef4fc; color: var(--navy); border: 1px solid #c9dcf5; }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.05fr) minmax(300px, 1.25fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
+  .sec-title {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: var(--navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-title span { font-size: .82rem; color: var(--muted); font-weight: 500; }
+  .sheet-box {
+    background: #edf1f7;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #sheetCanvas { max-width: 100%; height: auto; display: block; border-radius: 4px; }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .card-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px;
+    background: #fcfdff;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .thumb-box {
+    height: 130px;
+    background: #eef2f8;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .thumb-box canvas { max-width: 100%; max-height: 100%; display: block; }
+  .card-name { font-size: .84rem; font-weight: 700; color: var(--navy); }
+  .card-dim { font-size: .78rem; color: var(--muted); }
+  .hidden { display: none !important; }
+  .progress {
+    height: 7px;
+    background: #e5ebf3;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress > div {
+    height: 100%;
+    width: 0%;
+    background: var(--gold);
+    transition: width .12s;
+  }
+  footer {
+    text-align: center;
+    padding: 14px 20px 26px;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand-row">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">JQ</div>
+      <div>
+        <h1>JQ Recortador de Tarjetas</h1>
+        <p class="subtitle">JQ Ministerio Digital &bull; Herramienta offline para docentes</p>
+      </div>
+    </div>
+    <div class="steps" aria-label="Instrucciones">
+      <span class="step"><b>1</b>Carga tu lámina</span>
+      <span class="step"><b>2</b>Ajusta cuadrícula</span>
+      <span class="step"><b>3</b>Descarga tarjetas o ZIP</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-label="Carga de imagen">
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Arrastra o elige una imagen PNG, JPEG, JFIF o WebP">
+      <strong>Arrastra tu imagen aquí o haz clic para seleccionarla</strong>
+      <p>Formatos compatibles: PNG, JPEG, JFIF y WebP. Procesamiento local sin subir archivos.</p>
+      <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.jfif,.webp,image/png,image/jpeg,image/webp" class="hidden">
+    </div>
+    <div id="fileBar" class="file-bar hidden">
+      <div id="fileMeta" class="file-meta"></div>
+      <button id="removeBtn" type="button" class="btn btn-outline">Quitar imagen</button>
+    </div>
+    <div id="statusBox" class="alert" role="status" aria-live="polite"></div>
+    <div id="progressWrap" class="progress hidden" aria-hidden="true"><div id="progressBar"></div></div>
+  </section>
+
+  <section id="editorSection" class="hidden">
+    <div class="panel">
+      <div class="controls">
+        <div class="field">
+          <label for="colsInput">Columnas detectadas (1–12)</label>
+          <input id="colsInput" type="number" min="1" max="12" step="1" value="2">
+        </div>
+        <div class="field">
+          <label for="rowsInput">Filas detectadas (1–12)</label>
+          <input id="rowsInput" type="number" min="1" max="12" step="1" value="4">
+        </div>
+        <div class="field">
+          <label class="toggle-wrap" for="autoDetect">
+            <input id="autoDetect" type="checkbox" checked>
+            <span>Detectar bordes blancos</span>
+          </label>
+        </div>
+        <div class="field">
+          <label for="marginInput">Margen interior: <span id="marginVal">0%</span></label>
+          <input id="marginInput" type="range" min="0" max="5" step="0.5" value="0">
+        </div>
+        <div class="field"><button id="gridDetectBtn" type="button" class="btn btn-outline" style="width:100%">Volver a detectar</button></div>
+        <div class="field">
+          <button id="zipBtn" type="button" class="btn btn-gold" style="width:100%">Descargar ZIP</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="panel">
+        <h2 class="sec-title">Vista previa de lámina <span id="sheetInfo"></span></h2>
+        <div class="sheet-box">
+          <canvas id="sheetCanvas"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="sec-title">Tarjetas recortadas <span id="cardsCount"></span></h2>
+        <div id="gallery" class="gallery"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Procesamiento 100% local en tu navegador &bull; Sin servidores, sin conexión requerida &bull; JQ Ministerio Digital
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const dropzone = $("dropzone");
+  const fileInput = $("fileInput");
+  const fileBar = $("fileBar");
+  const fileMeta = $("fileMeta");
+  const removeBtn = $("removeBtn");
+  const statusBox = $("statusBox");
+  const progressWrap = $("progressWrap");
+  const progressBar = $("progressBar");
+  const editorSection = $("editorSection");
+  const colsInput = $("colsInput");
+  const rowsInput = $("rowsInput");
+  const autoDetect = $("autoDetect");
+  const gridDetectBtn = $("gridDetectBtn");
+  const marginInput = $("marginInput");
+  const marginVal = $("marginVal");
+  const zipBtn = $("zipBtn");
+  const sheetCanvas = $("sheetCanvas");
+  const sheetInfo = $("sheetInfo");
+  const cardsCount = $("cardsCount");
+  const gallery = $("gallery");
+
+  const state = {
+    img: null,
+    url: null,
+    fileName: "",
+    proj: null,
+    crops: [],
+    busy: false
+  };
+
+  // Tabla CRC32 estándar para ZIP
+  const CRC_TABLE = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    CRC_TABLE[i] = c >>> 0;
+  }
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function showStatus(msg, type = "info") {
+    statusBox.textContent = msg;
+    statusBox.className = "alert show " + type;
+  }
+  function clearStatus() {
+    statusBox.textContent = "";
+    statusBox.className = "alert";
+  }
+  function setBusy(flag, progress = 0) {
+    state.busy = flag;
+    zipBtn.disabled = flag;
+    gridDetectBtn.disabled = flag;
+    removeBtn.disabled = flag;
+    colsInput.disabled = flag;
+    rowsInput.disabled = flag;
+    autoDetect.disabled = flag;
+    marginInput.disabled = flag;
+    gallery.querySelectorAll("button").forEach((b) => { b.disabled = flag; });
+    progressWrap.classList.toggle("hidden", !flag);
+    progressBar.style.width = Math.max(0, Math.min(100, progress)) + "%";
+  }
+
+  function clampInt(input, min, max, fallback) {
+    const v = parseInt(input.value, 10);
+    if (!Number.isFinite(v)) return fallback;
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function revokeCurrentUrl() {
+    if (state.url) {
+      URL.revokeObjectURL(state.url);
+      state.url = null;
+    }
+  }
+
+  function resetImage() {
+    if (state.busy) return;
+    revokeCurrentUrl();
+    state.img = null;
+    state.fileName = "";
+    state.proj = null;
+    state.crops = [];
+    fileInput.value = "";
+    fileBar.classList.add("hidden");
+    editorSection.classList.add("hidden");
+    gallery.textContent = "";
+    clearStatus();
+  }
+
+  function computeProjection(img) {
+    const natW = img.naturalWidth;
+    const natH = img.naturalHeight;
+    const scale = Math.min(1, 900 / Math.max(natW, natH));
+    const anaW = Math.max(1, Math.round(natW * scale));
+    const anaH = Math.max(1, Math.round(natH * scale));
+    const c = document.createElement("canvas");
+    c.width = anaW;
+    c.height = anaH;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, anaW, anaH);
+    const data = ctx.getImageData(0, 0, anaW, anaH).data;
+
+    const colScore = new Float32Array(anaW);
+    const rowScore = new Float32Array(anaH);
+
+    for (let y = 0; y < anaH; y++) {
+      let rowLight = 0;
+      const rowOff = y * anaW * 4;
+      for (let x = 0; x < anaW; x++) {
+        const p = rowOff + x * 4;
+        const a = data[p + 3];
+        const isLight = a < 24 || (data[p] >= 238 && data[p + 1] >= 238 && data[p + 2] >= 238);
+        if (isLight) {
+          rowLight++;
+          colScore[x]++;
+        }
+      }
+      rowScore[y] = rowLight / anaW;
+    }
+    for (let x = 0; x < anaW; x++) colScore[x] /= anaH;
+
+    return { natW, natH, anaW, anaH, colScore, rowScore };
+  }
+
+function inferAxisCount(scores) {
+  if (!scores || scores.length < 16) return null;
+  const len = scores.length;
+  const bands = [];
+  let nonLight = 0;
+
+  for (let i = 0; i < len; ) {
+    if (scores[i] >= 0.88) {
+      const s = i;
+      while (i < len && scores[i] >= 0.88) i++;
+      bands.push({ s, e: i, w: i - s, c: (s + i) * 0.5 });
+    } else {
+      nonLight++;
+      i++;
+    }
+  }
+  if (nonLight < len * 0.25) return null;
+
+  let start = 0;
+  let end = len;
+  if (bands.length && bands[0].s === 0) start = bands.shift().e;
+  if (bands.length && bands[bands.length - 1].e === len) end = bands.pop().s;
+
+  const innerLen = end - start;
+  if (innerLen < len * 0.35) return null;
+
+  let innerNonLight = 0;
+  for (let i = start; i < end; i++) if (scores[i] < 0.88) innerNonLight++;
+  if (innerNonLight < innerLen * 0.35) return null;
+
+  if (!bands.length) return 1;
+
+  const candidates = [];
+  for (let n = 2; n <= 12; n++) {
+    const cell = innerLen / n;
+    const maxW = Math.max(4, Math.min(innerLen * 0.12, cell * 0.28));
+    const valid = bands.filter((b) => b.w <= maxW);
+    if (valid.length < n - 1) continue;
+
+    const tol = Math.max(3, cell * 0.12);
+    const matched = [];
+    const used = new Set();
+    let ok = true;
+
+    for (let k = 1; k < n; k++) {
+      const exp = start + k * cell;
+      let bestIdx = -1;
+      let bestDist = tol;
+      for (let j = 0; j < valid.length; j++) {
+        if (used.has(j)) continue;
+        const d = Math.abs(valid[j].c - exp);
+        if (d <= bestDist) {
+          bestDist = d;
+          bestIdx = j;
+        }
+      }
+      if (bestIdx < 0) { ok = false; break; }
+      used.add(bestIdx);
+      matched.push(valid[bestIdx]);
+    }
+    if (!ok) continue;
+
+    const widths = matched.map((b) => b.w).sort((a, b) => a - b);
+    const medW = widths[widths.length >> 1];
+    const extraLimit = medW <= 2 ? 1 : Math.max(2, medW * 0.45);
+    let extraBad = false;
+    for (let j = 0; j < valid.length; j++) {
+      if (!used.has(j) && valid[j].w >= extraLimit) {
+        extraBad = true;
+        break;
+      }
+    }
+    if (extraBad) continue;
+
+    const avgS = matched.reduce((a, b) => a + b.w, 0) / matched.length;
+    const pitch = (innerLen + avgS) / n;
+    let maxPosErr = 0;
+    for (let k = 1; k < n; k++) {
+      const exp = start - 0.5 * avgS + k * pitch;
+      maxPosErr = Math.max(maxPosErr, Math.abs(matched[k - 1].c - exp) / pitch);
+    }
+    if (maxPosErr > 0.1) continue;
+
+    const cards = [];
+    let prev = start;
+    for (const b of matched) { cards.push(b.s - prev); prev = b.e; }
+    cards.push(end - prev);
+    const minCard = Math.min(...cards);
+    const meanCard = cards.reduce((a, b) => a + b, 0) / n;
+    if (minCard < Math.max(4, meanCard * 0.65)) continue;
+
+    let maxCardErr = 0;
+    for (const cw of cards) maxCardErr = Math.max(maxCardErr, Math.abs(cw - meanCard) / meanCard);
+    if (maxCardErr > 0.18) continue;
+
+    candidates.push({ n, err: maxPosErr + maxCardErr });
+  }
+
+  if (!candidates.length) return null;
+  if (candidates.length === 1) return candidates[0].n;
+  candidates.sort((a, b) => a.err - b.err);
+  return candidates[0].err < candidates[1].err * 0.5 ? candidates[0].n : null;
+}
+
+function inferGrid(proj) {
+  if (!proj || !proj.colScore || !proj.rowScore) {
+    return { cols: null, rows: null, confident: false };
+  }
+  let cols = inferAxisCount(proj.colScore);
+  let rows = inferAxisCount(proj.rowScore);
+  if (cols === 1 && rows === 1) {
+    cols = null;
+    rows = null;
+  }
+  const confident = cols !== null && rows !== null && (cols > 1 || rows > 1);
+  return { cols, rows, confident };
+}
+
+  function applyGridDetection(resetFallback = false) {
+    if (!state.proj || state.busy) return;
+    const result = inferGrid(state.proj);
+    if (result.confident) {
+      colsInput.value = String(result.cols);
+      rowsInput.value = String(result.rows);
+      updateAll();
+      showStatus("Cuadrícula detectada automáticamente: " + result.cols + " columnas × " + result.rows + " filas (" + result.cols * result.rows + " tarjetas). Comprueba la vista previa y corrige si hace falta.");
+    } else {
+      if (resetFallback) {
+        colsInput.value = "2";
+        rowsInput.value = "4";
+      }
+      if (result.cols > 1) colsInput.value = String(result.cols);
+      if (result.rows > 1) rowsInput.value = String(result.rows);
+      updateAll();
+      showStatus("No se pudo detectar la cuadrícula completa con seguridad. Revisa y ajusta las columnas y filas antes de descargar.", "info");
+    }
+  }
+
+  function findAxisRanges(scores, len, count) {
+    const thresh = 0.88;
+    const rawCell = len / count;
+    const maxOuter = Math.floor(rawCell * 0.10);
+
+    // Bordes exteriores conectados al borde real (máx 10% de celda)
+    let start = 0;
+    while (start < maxOuter && scores[start] >= thresh) start++;
+    let end = len;
+    while (end > len - maxOuter && scores[end - 1] >= thresh) end--;
+
+    if (end - start < Math.max(count * 4, len * 0.5)) {
+      start = 0;
+      end = len;
+    }
+
+    const innerLen = end - start;
+    const cell = innerLen / count;
+    const win = Math.max(2, Math.round(cell * 0.10));
+    const cuts = []; // [bandStart, bandEndExclusive] para k=1..count-1
+
+    for (let k = 1; k < count; k++) {
+      const exp = Math.round(start + k * cell);
+      const lo = Math.max(start + 1, exp - win);
+      const hi = Math.min(end - 1, exp + win);
+
+      // Buscar la franja clara contigua más ancha dentro de la ventana
+      let bestS = -1, bestE = -1, bestLen = 0, bestDist = Infinity;
+      let i = lo;
+      while (i <= hi) {
+        if (scores[i] >= thresh) {
+          const rs = i;
+          while (i <= hi && scores[i] >= thresh) i++;
+          const re = i;
+          const rLen = re - rs;
+          const dist = Math.abs((rs + re) * 0.5 - exp);
+          if (rLen > bestLen || (rLen === bestLen && dist < bestDist)) {
+            bestS = rs; bestE = re; bestLen = rLen; bestDist = dist;
+          }
+        } else {
+          i++;
+        }
+      }
+      cuts.push(bestLen > 0 ? [bestS, bestE] : [exp, exp]);
+    }
+
+    const segs = [];
+    let prev = start;
+    let valid = true;
+    const minSeg = Math.max(3, Math.round(cell * 0.45));
+    for (let k = 0; k < cuts.length; k++) {
+      const s = prev;
+      const e = cuts[k][0];
+      if (e - s < minSeg) { valid = false; break; }
+      segs.push([s, e]);
+      prev = cuts[k][1];
+    }
+    if (end - prev < minSeg) valid = false;
+    else segs.push([prev, end]);
+
+    if (!valid || segs.length !== count) {
+      // Respaldo uniforme seguro
+      const fallback = [];
+      for (let k = 0; k < count; k++) {
+        fallback.push([Math.round(start + k * cell), Math.round(start + (k + 1) * cell)]);
+      }
+      return fallback;
+    }
+    return segs;
+  }
+
+  function buildCrops() {
+    const p = state.proj;
+    if (!p) return;
+    const cols = clampInt(colsInput, 1, 12, 2);
+    const rows = clampInt(rowsInput, 1, 12, 4);
+    const useDetect = autoDetect.checked;
+    const marginPct = Math.max(0, Math.min(5, parseFloat(marginInput.value) || 0)) / 100;
+
+    let xSegs, ySegs;
+    if (useDetect) {
+      xSegs = findAxisRanges(p.colScore, p.anaW, cols).map(([a, b]) => [
+        Math.round(a * p.natW / p.anaW),
+        Math.round(b * p.natW / p.anaW)
+      ]);
+      ySegs = findAxisRanges(p.rowScore, p.anaH, rows).map(([a, b]) => [
+        Math.round(a * p.natH / p.anaH),
+        Math.round(b * p.natH / p.anaH)
+      ]);
+    } else {
+      xSegs = Array.from({ length: cols }, (_, k) => [
+        Math.round(k * p.natW / cols),
+        Math.round((k + 1) * p.natW / cols)
+      ]);
+      ySegs = Array.from({ length: rows }, (_, k) => [
+        Math.round(k * p.natH / rows),
+        Math.round((k + 1) * p.natH / rows)
+      ]);
+    }
+
+    const crops = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const [x0, x1] = xSegs[c];
+        const [y0, y1] = ySegs[r];
+        const rawW = Math.max(1, x1 - x0);
+        const rawH = Math.max(1, y1 - y0);
+        const dx = Math.round(rawW * marginPct);
+        const dy = Math.round(rawH * marginPct);
+        const x = Math.min(p.natW - 1, Math.max(0, x0 + dx));
+        const y = Math.min(p.natH - 1, Math.max(0, y0 + dy));
+        const w = Math.max(1, Math.min(p.natW - x, rawW - dx * 2));
+        const h = Math.max(1, Math.min(p.natH - y, rawH - dy * 2));
+        crops.push({ index: crops.length + 1, x, y, w, h });
+      }
+    }
+    state.crops = crops;
+  }
+
+  function cardFileName(index, total) {
+    const pad = total >= 100 ? 3 : 2;
+    return "tarjeta" + String(index).padStart(pad, "0") + ".png";
+  }
+
+  function renderPreview() {
+    const img = state.img;
+    if (!img) return;
+    const natW = img.naturalWidth;
+    const natH = img.naturalHeight;
+    const maxW = 540;
+    const maxH = 680;
+    const scale = Math.min(1, maxW / natW, maxH / natH);
+    const pw = Math.max(1, Math.round(natW * scale));
+    const ph = Math.max(1, Math.round(natH * scale));
+
+    sheetCanvas.width = pw;
+    sheetCanvas.height = ph;
+    const ctx = sheetCanvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, pw, ph);
+
+    // Sombra semitransparente sobre áreas excluidas
+    ctx.fillStyle = "rgba(15, 37, 68, 0.45)";
+    ctx.fillRect(0, 0, pw, ph);
+
+    // Redibujar zonas activas y dibujar marcos
+    ctx.lineWidth = 2;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    for (const crop of state.crops) {
+      const rx = crop.x * scale;
+      const ry = crop.y * scale;
+      const rw = Math.max(1, crop.w * scale);
+      const rh = Math.max(1, crop.h * scale);
+
+      ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, rx, ry, rw, rh);
+      ctx.strokeStyle = "#c99a2e";
+      ctx.strokeRect(rx + 1, ry + 1, Math.max(1, rw - 2), Math.max(1, rh - 2));
+
+      const label = String(crop.index);
+      const bw = Math.max(20, ctx.measureText(label).width + 10);
+      ctx.fillStyle = "#0f2544";
+      ctx.fillRect(rx + 3, ry + 3, bw, 18);
+      ctx.fillStyle = "#f6ebd2";
+      ctx.fillText(label, rx + 8, ry + 16);
+    }
+
+    sheetInfo.textContent = natW + " × " + natH + " px";
+  }
+
+  function renderGallery() {
+    const img = state.img;
+    const total = state.crops.length;
+    cardsCount.textContent = total + (total === 1 ? " tarjeta" : " tarjetas");
+    gallery.textContent = "";
+
+    const frag = document.createDocumentFragment();
+    state.crops.forEach((crop, idx) => {
+      const item = document.createElement("div");
+      item.className = "card-item";
+
+      const thumbBox = document.createElement("div");
+      thumbBox.className = "thumb-box";
+      const tCanvas = document.createElement("canvas");
+      const tScale = Math.min(1, 220 / crop.w, 180 / crop.h);
+      tCanvas.width = Math.max(1, Math.round(crop.w * tScale));
+      tCanvas.height = Math.max(1, Math.round(crop.h * tScale));
+      tCanvas.getContext("2d").drawImage(
+        img, crop.x, crop.y, crop.w, crop.h, 0, 0, tCanvas.width, tCanvas.height
+      );
+      thumbBox.appendChild(tCanvas);
+
+      const title = document.createElement("div");
+      title.className = "card-name";
+      title.textContent = "Tarjeta " + String(crop.index).padStart(total >= 100 ? 3 : 2, "0");
+
+      const dim = document.createElement("div");
+      dim.className = "card-dim";
+      dim.textContent = crop.w + " × " + crop.h + " px";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-primary btn-sm";
+      btn.textContent = "Descargar PNG";
+      btn.addEventListener("click", () => downloadSingle(idx));
+
+      item.append(thumbBox, title, dim, btn);
+      frag.appendChild(item);
+    });
+    gallery.appendChild(frag);
+  }
+
+  function updateAll() {
+    if (!state.img) return;
+    marginVal.textContent = marginInput.value + "%";
+    buildCrops();
+    renderPreview();
+    renderGallery();
+  }
+
+  function cropToPngBlob(crop) {
+    return new Promise((resolve, reject) => {
+      const c = document.createElement("canvas");
+      c.width = crop.w;
+      c.height = crop.h;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(state.img, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+      c.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("No se pudo generar la imagen PNG."));
+      }, "image/png");
+    });
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function downloadSingle(idx) {
+    if (state.busy || !state.crops[idx]) return;
+    const crop = state.crops[idx];
+    const name = cardFileName(crop.index, state.crops.length);
+    try {
+      setBusy(true, 50);
+      showStatus("Preparando " + name + "...");
+      const blob = await cropToPngBlob(crop);
+      triggerDownload(blob, name);
+      showStatus("Descargada: " + name + " (" + crop.w + " × " + crop.h + " px).");
+    } catch (err) {
+      showStatus(err.message || "Error al exportar la tarjeta.", "err");
+    } finally {
+      setBusy(false, 0);
+    }
+  }
+
+  // Construcción de ZIP estándar (método Store = 0) sin dependencias
+  function buildZipStore(entries) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+    let localTotal = 0;
+    let cdTotal = 0;
+    const prepared = entries.map((entry) => {
+      const nameBytes = enc.encode(entry.name);
+      const data = entry.data;
+      const crc = crc32(data);
+      const offset = localTotal;
+      localTotal += 30 + nameBytes.length + data.length;
+      cdTotal += 46 + nameBytes.length;
+      return { nameBytes, data, crc, offset };
+    });
+
+    const out = new Uint8Array(localTotal + cdTotal + 22);
+    const view = new DataView(out.buffer);
+    let pos = 0;
+
+    // Cabeceras locales + datos
+    for (const item of prepared) {
+      view.setUint32(pos, 0x04034b50, true);
+      view.setUint16(pos + 4, 20, true);
+      view.setUint16(pos + 6, 0, true);
+      view.setUint16(pos + 8, 0, true);
+      view.setUint16(pos + 10, dosTime, true);
+      view.setUint16(pos + 12, dosDate, true);
+      view.setUint32(pos + 14, item.crc, true);
+      view.setUint32(pos + 18, item.data.length, true);
+      view.setUint32(pos + 22, item.data.length, true);
+      view.setUint16(pos + 26, item.nameBytes.length, true);
+      view.setUint16(pos + 28, 0, true);
+      pos += 30;
+      out.set(item.nameBytes, pos);
+      pos += item.nameBytes.length;
+      out.set(item.data, pos);
+      pos += item.data.length;
+    }
+
+    // Directorio central
+    const cdStart = pos;
+    for (const item of prepared) {
+      view.setUint32(pos, 0x02014b50, true);
+      view.setUint16(pos + 4, 20, true);
+      view.setUint16(pos + 6, 20, true);
+      view.setUint16(pos + 8, 0, true);
+      view.setUint16(pos + 10, 0, true);
+      view.setUint16(pos + 12, dosTime, true);
+      view.setUint16(pos + 14, dosDate, true);
+      view.setUint32(pos + 16, item.crc, true);
+      view.setUint32(pos + 20, item.data.length, true);
+      view.setUint32(pos + 24, item.data.length, true);
+      view.setUint16(pos + 28, item.nameBytes.length, true);
+      view.setUint16(pos + 30, 0, true);
+      view.setUint16(pos + 32, 0, true);
+      view.setUint16(pos + 34, 0, true);
+      view.setUint16(pos + 36, 0, true);
+      view.setUint32(pos + 38, 0, true);
+      view.setUint32(pos + 42, item.offset, true);
+      pos += 46;
+      out.set(item.nameBytes, pos);
+      pos += item.nameBytes.length;
+    }
+
+    // EOCD
+    view.setUint32(pos, 0x06054b50, true);
+    view.setUint16(pos + 4, 0, true);
+    view.setUint16(pos + 6, 0, true);
+    view.setUint16(pos + 8, prepared.length, true);
+    view.setUint16(pos + 10, prepared.length, true);
+    view.setUint32(pos + 12, cdTotal, true);
+    view.setUint32(pos + 16, cdStart, true);
+    view.setUint16(pos + 20, 0, true);
+
+    return new Blob([out], { type: "application/zip" });
+  }
+
+  async function downloadZip() {
+    if (state.busy || !state.crops.length) return;
+    const total = state.crops.length;
+    try {
+      setBusy(true, 2);
+      const entries = [];
+      for (let i = 0; i < total; i++) {
+        const crop = state.crops[i];
+        const name = cardFileName(crop.index, total);
+        showStatus("Procesando " + name + " (" + (i + 1) + " de " + total + ")...");
+        setBusy(true, Math.round(((i + 0.5) / total) * 90));
+        const blob = await cropToPngBlob(crop);
+        const buf = await blob.arrayBuffer();
+        entries.push({ name, data: new Uint8Array(buf) });
+      }
+      setBusy(true, 95);
+      showStatus("Empaquetando archivo ZIP...");
+      const zipBlob = buildZipStore(entries);
+      triggerDownload(zipBlob, "tarjetas_recortadas.zip");
+      showStatus("ZIP descargado correctamente con " + total + " tarjetas.");
+    } catch (err) {
+      showStatus(err.message || "Error al generar el archivo ZIP.", "err");
+    } finally {
+      setBusy(false, 0);
+    }
+  }
+
+  function handleFile(file) {
+    if (state.busy || !file) return;
+    const validType = /^image\/(png|jpeg|webp)$/i.test(file.type) ||
+      /\.(png|jpe?g|jfif|webp)$/i.test(file.name);
+    if (!validType) {
+      showStatus("Formato no compatible. Usa PNG, JPEG, JFIF o WebP.", "err");
+      return;
+    }
+
+    clearStatus();
+    revokeCurrentUrl();
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      if (!img.naturalWidth || !img.naturalHeight) {
+        URL.revokeObjectURL(objUrl);
+        showStatus("La imagen no tiene dimensiones válidas.", "err");
+        return;
+      }
+      state.img = img;
+      state.url = objUrl;
+      state.fileName = file.name;
+      state.proj = computeProjection(img);
+
+      fileMeta.textContent = file.name + " (" + img.naturalWidth + " × " + img.naturalHeight + " px)";
+      fileBar.classList.remove("hidden");
+      editorSection.classList.remove("hidden");
+      applyGridDetection(true);
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      showStatus("No se pudo leer la imagen seleccionada. Verifica que el archivo no esté dañado.", "err");
+    };
+
+    img.src = objUrl;
+  }
+
+  // Eventos de carga
+  dropzone.addEventListener("click", () => !state.busy && fileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (!state.busy && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("drag");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("drag");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  gridDetectBtn.addEventListener("click", () => applyGridDetection());
+  removeBtn.addEventListener("click", resetImage);
+  zipBtn.addEventListener("click", downloadZip);
+
+  [colsInput, rowsInput].forEach((inp) => {
+    inp.addEventListener("input", () => {
+      updateAll();
+      if (state.proj) showStatus("Cuadrícula ajustada manualmente. Revisa las tarjetas o pulsa Volver a detectar.");
+    });
+    inp.addEventListener("change", () => {
+      inp.value = String(clampInt(inp, 1, 12, inp === colsInput ? 2 : 4));
+      updateAll();
+    });
+  });
+  autoDetect.addEventListener("change", updateAll);
+  marginInput.addEventListener("input", updateAll);
+  window.addEventListener("beforeunload", revokeCurrentUrl);
+})();
+</script>
+</body>
+</html>
